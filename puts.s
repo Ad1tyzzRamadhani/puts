@@ -1,6 +1,7 @@
 .global putsnum
 .type putsnum, %function                              
-.global putschar                                      .type putschar, %function
+.global putschar                                      
+.type putschar, %function
 
 .global puts
 .type puts, %function
