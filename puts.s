@@ -110,60 +110,64 @@ puts:
     ret
 
 
-// ==========================================
-// 4. putsf(float f / double f)
-// Mencetak angka pecahan sederhana (floating-point)
-// Nilai diterima lewat register SIMD/FP (s0 atau d0)
-// ==========================================
 putsf:
-    stp     x29, x30, [sp, #-48]!
+    stp     x29, x30, [sp, #-64]!
     mov     x29, sp
 
-    // Konversi float/double (d0) ke integer bagian bulat (truncation)
-    fcvtzs  x0, d0
-
-    // Cetak bagian bulat menggunakan logika putsnum
-    // (Kita simpan d0 terlebih dahulu ke stack agar aman dari overwrite)
     str     d0, [sp, #16]
+
+    fmov    x9, d0
+    lsr     x10, x9, #63
+
+    fabs    d10, d0
+
+    fcvtzs  x11, d10
+
+    scvtf   d11, x11
+    fsub    d12, d10, d11
+
+    mov     x12, #100
+    scvtf   d13, x12
+    fmul    d12, d12, d13
+    fmov    d14, #0.5
+    fadd    d12, d12, d14
+    fcvtzs  x13, d12
+
+    cmp     x13, #100
+    b.lt    .Lfrac_ok
+    mov     x13, #0
+    add     x11, x11, #1
+
+.Lfrac_ok:
+    cbz     x10, .Lprint_int
+    cmp     x11, #0
+    b.ne    .Lemit_minus
+    cmp     x13, #0
+    b.eq    .Lprint_int
+
+.Lemit_minus:
+    mov     w0, #'-'
+    bl      putschar
+
+.Lprint_int:
+    mov     x0, x11
+    str     x13, [sp, #24]
     bl      putsnum
 
-    // Cetak tanda titik '.' sebagai pemisah desimal
     mov     w0, #'.'
     bl      putschar
 
-    // Ambil kembali nilai float d0, lalu ambil 2 digit di belakang koma
-    ldr     d0, [sp, #16]
-    fcvtzs  x1, d0              // x1 = bagian bulat
-    scvtf   d1, x1              // d1 = (float)bagian bulat
-    fsub    d2, d0, d1          // d2 = bagian pecahan (f - bagian_bulat)
+    ldr     x13, [sp, #24]
 
-    // Ambil nilai absolut pecahan jika negatif
-    fcmp    d2, #0.0
-    b.ge    .Lpos_frac
-    fneg    d2, d2
-.Lpos_frac:
-
-    // Kalikan 100 untuk mendapatkan 2 digit desimal
-    mov     x3, #100
-    scvtf   d3, x3
-    fmul    d2, d2, d3
-    fcvtzs  x0, d2              // x0 = nilai pecahan * 100 (bulat)
-
-    // Pastikan berada di rentang 0-99
-    mov     x3, #100
-    udiv    x4, x0, x3
-    msub    x0, x4, x3, x0      // x0 = x0 % 100
-
-    // Jika hasil kali < 10, cetak '0' di depan (padding)
-    cmp     x0, #10
-    b.ge    .Lprint_frac_val
-    mov     x1, x0              // simpan x0 sementara
+    cmp     x13, #10
+    b.ge    .Lprint_frac
     mov     w0, #'0'
     bl      putschar
-    mov     x0, x1
 
-.Lprint_frac_val:
+.Lprint_frac:
+    mov     x0, x13
     bl      putsnum
 
-    ldp     x29, x30, [sp], #48
+    ldr     d0, [sp, #16]
+    ldp     x29, x30, [sp], #64
     ret
