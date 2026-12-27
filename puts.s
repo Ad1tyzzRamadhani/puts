@@ -114,6 +114,7 @@ putsf:
     stp     x29, x30, [sp, #-64]!
     mov     x29, sp
 
+    fcvt    d0, s0
     str     d0, [sp, #16]
 
     fmov    x9, d0
@@ -171,3 +172,4 @@ putsf:
     ldr     d0, [sp, #16]
     ldp     x29, x30, [sp], #64
     ret
+
