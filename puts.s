@@ -1,7 +1,7 @@
 .global putsnum
 .type putsnum, %function                              
-.global putschar                                      
-.type putschar, %function
+//.global putschar                                      
+//.type putschar, %function
 
 .global puts
 .type puts, %function
@@ -66,7 +66,7 @@ putsnum:
 // Mencetak satu karakter tunggal ke stdout
 // Karakter diterima lewat register w0 / x0
 // ==========================================
-putschar:
+/*putschar:
     stp     x29, x30, [sp, #-16]!
     mov     x29, sp
 
@@ -80,7 +80,7 @@ putschar:
     ldp     x29, x30, [sp], #16
     ret
 
-
+*/
 // ==========================================
 // 3. puts(const char* str)
 // Mencetak string null-terminated (char*)
